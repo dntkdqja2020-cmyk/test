@@ -1,0 +1,377 @@
+
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lucky 6 - 로또 번호 추천</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: -apple-system, BlinkMacSystemFont,
+    "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+    background: linear-gradient(135deg, #171b35, #292e55);
+    color: white;
+    min-height: 100vh;
+    padding: 30px 15px;
+}
+
+.container {
+    max-width: 750px;
+    margin: 0 auto;
+    text-align: center;
+}
+
+.logo {
+    font-size: 18px;
+    font-weight: 800;
+    color: #a99cff;
+    letter-spacing: 3px;
+    margin: 20px 0 50px;
+}
+
+h1 {
+    font-size: 38px;
+    margin-bottom: 15px;
+}
+
+.subtitle {
+    color: #b8bdd4;
+    line-height: 1.7;
+    margin-bottom: 40px;
+}
+
+.panel {
+    background: rgba(255,255,255,0.08);
+    border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 22px;
+    padding: 30px 20px;
+    margin-bottom: 25px;
+    backdrop-filter: blur(10px);
+}
+
+.panel h2 {
+    font-size: 20px;
+    margin-bottom: 10px;
+}
+
+.panel p {
+    color: #b8bdd4;
+    font-size: 14px;
+    margin-bottom: 25px;
+}
+
+.game-count {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+    margin-bottom: 25px;
+}
+
+.count-btn {
+    width: 43px;
+    height: 43px;
+    border-radius: 50%;
+    border: 1px solid #777da2;
+    background: transparent;
+    color: white;
+    font-size: 16px;
+    cursor: pointer;
+}
+
+.count-btn.active {
+    background: #8b78ff;
+    border-color: #8b78ff;
+    font-weight: bold;
+}
+
+.generate-btn {
+    width: 100%;
+    max-width: 350px;
+    padding: 17px;
+    border: none;
+    border-radius: 12px;
+    background: linear-gradient(90deg, #8b78ff, #a28dff);
+    color: white;
+    font-size: 17px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.generate-btn:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 25px #8b78ff55;
+}
+
+.results {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    margin-top: 30px;
+}
+
+.game {
+    background: rgba(255,255,255,0.07);
+    border-radius: 15px;
+    padding: 20px 10px;
+}
+
+.game-title {
+    font-size: 14px;
+    color: #b8bdd4;
+    margin-bottom: 17px;
+}
+
+.numbers {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.ball {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #222;
+    font-weight: 800;
+    font-size: 17px;
+    box-shadow: inset 0 -3px 5px #00000020;
+    animation: appear 0.4s ease both;
+}
+
+.ball.yellow { background: #ffd84d; }
+.ball.blue { background: #63b5ff; }
+.ball.red { background: #ff7777; }
+.ball.gray { background: #e4e7ef; }
+.ball.green { background: #75dba0; }
+
+@keyframes appear {
+    from {
+        opacity: 0;
+        transform: scale(0.5);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+.copy-btn {
+    margin-top: 18px;
+    padding: 10px 20px;
+    border-radius: 8px;
+    border: 1px solid #777da2;
+    background: transparent;
+    color: white;
+    cursor: pointer;
+}
+
+.copy-btn:hover {
+    background: #ffffff20;
+}
+
+.empty {
+    color: #aeb3cc;
+    padding: 25px 0;
+}
+
+.info {
+    margin-top: 35px;
+    color: #9098b8;
+    font-size: 12px;
+    line-height: 1.8;
+}
+
+footer {
+    margin-top: 50px;
+    color: #747c9f;
+    font-size: 12px;
+}
+
+@media(max-width: 480px) {
+    h1 { font-size: 30px; }
+    .ball {
+        width: 40px;
+        height: 40px;
+        font-size: 15px;
+    }
+    .numbers { gap: 6px; }
+    .panel { padding: 25px 12px; }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="logo">LUCKY 6</div>
+
+    <h1>🍀 오늘의 행운 번호</h1>
+
+    <p class="subtitle">
+        당신의 행운을 위한 특별한 숫자 조합!<br>
+        버튼을 눌러 로또 추천 번호를 확인하세요.
+    </p>
+
+    <div class="panel">
+
+        <h2>번호 추천 설정</h2>
+        <p>원하는 게임 수를 선택하세요.</p>
+
+        <div class="game-count">
+            <button class="count-btn active" onclick="setCount(1,this)">1</button>
+            <button class="count-btn" onclick="setCount(2,this)">2</button>
+            <button class="count-btn" onclick="setCount(3,this)">3</button>
+            <button class="count-btn" onclick="setCount(4,this)">4</button>
+            <button class="count-btn" onclick="setCount(5,this)">5</button>
+        </div>
+
+        <button class="generate-btn" onclick="generateNumbers()">
+            ✨ 행운 번호 생성하기
+        </button>
+
+        <div id="results" class="results">
+            <div class="empty">
+                버튼을 누르면 추천 번호가 나타납니다.
+            </div>
+        </div>
+
+    </div>
+
+    <div class="info">
+        ※ 로또 6/45 규칙에 따라 1~45 중 중복 없이 6개를 추첨합니다.<br>
+        ※ 모든 번호는 무작위로 생성되며 당첨을 보장하지 않습니다.
+    </div>
+
+    <footer>
+        © 2026 LUCKY 6. GOOD LUCK!
+    </footer>
+
+</div>
+
+<script>
+
+let selectedCount = 1;
+let allResults = [];
+
+function setCount(count, button) {
+
+    selectedCount = count;
+
+    document.querySelectorAll(".count-btn")
+    .forEach(btn => btn.classList.remove("active"));
+
+    button.classList.add("active");
+}
+
+function generateNumbers() {
+
+    const results = document.getElementById("results");
+
+    results.innerHTML = "";
+    allResults = [];
+
+    for(let i = 0; i < selectedCount; i++) {
+
+        let numbers = [];
+
+        while(numbers.length < 6) {
+
+            const number = Math.floor(Math.random() * 45) + 1;
+
+            if(!numbers.includes(number)) {
+                numbers.push(number);
+            }
+        }
+
+        numbers.sort((a,b) => a-b);
+
+        allResults.push(numbers);
+
+        const game = document.createElement("div");
+        game.className = "game";
+
+        const title = document.createElement("div");
+        title.className = "game-title";
+        title.textContent = `GAME ${i+1}`;
+
+        const numberBox = document.createElement("div");
+        numberBox.className = "numbers";
+
+        numbers.forEach((number, index) => {
+
+            const ball = document.createElement("div");
+            ball.className = "ball " + getColor(number);
+
+            ball.textContent = number;
+
+            ball.style.animationDelay = `${index * 0.08}s`;
+
+            numberBox.appendChild(ball);
+        });
+
+        const copy = document.createElement("button");
+        copy.className = "copy-btn";
+        copy.textContent = "번호 복사하기";
+
+        copy.onclick = () => copyNumbers(numbers);
+
+        game.appendChild(title);
+        game.appendChild(numberBox);
+        game.appendChild(copy);
+
+        results.appendChild(game);
+    }
+}
+
+function getColor(number) {
+
+    if(number <= 10) return "yellow";
+    if(number <= 20) return "blue";
+    if(number <= 30) return "red";
+    if(number <= 40) return "gray";
+
+    return "green";
+}
+
+function copyNumbers(numbers) {
+
+    const text = numbers.join(", ");
+
+    if(navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(text)
+        .then(() => alert("추천 번호가 복사되었습니다!"))
+        .catch(() => fallbackCopy(text));
+    } else {
+        fallbackCopy(text);
+    }
+}
+
+function fallbackCopy(text) {
+
+    const textarea = document.createElement("textarea");
+    textarea.value = text;
+    document.body.appendChild(textarea);
+    textarea.select();
+    document.execCommand("copy");
+    textarea.remove();
+
+    alert("추천 번호가 복사되었습니다!");
+}
+
+</script>
+
+</body>
+</html>
